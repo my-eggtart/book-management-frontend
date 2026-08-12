@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <title>도서 목록</title>
+    <style>
+        /* 표를 깔끔하게 보기 위한 간단한 CSS */
+        table {
+            width: 50%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+    </style>
+</head>
+<body>
+    <h1>도서 목록</h1>
+    <button id="loadBtn">목록 불러오기</button>
+    
+    <!-- 1. ul 대신 table과 tbody를 사용합니다. -->
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>제목</th>
+                <th>저자</th>
+                <th>출판연도</th>
+            </tr>
+        </thead>
+        <tbody id="result"></tbody>
+    </table>
+
+    <script>
+        // 2. 화살표 함수 뒤에 누락되었던 { 를 추가했습니다.
+        document.getElementById("loadBtn").addEventListener("click", async () => {
+            const books = await (await fetch("/books")).json();
+            const tbody = document.getElementById("result");
+            tbody.innerHTML = ""; // 기존 데이터 초기화
+
+            for (const b of books) {
+                // 3. li 대신 tr(행)을 생성합니다.
+                const tr = document.createElement("tr");
+
+                // 4. 각 데이터에 맞는 td(셀)를 생성하여 tr에 붙입니다.
+                // 백틱(`)을 사용한 템플릿 리터럴로 코드를 훨씬 간결하게 작성할 수 있습니다.
+                tr.innerHTML = `
+                    <td>${b.id}</td>
+                    <td>${b.title}</td>
+                    <td>${b.author}</td>
+                    <td>${b.year}</td>
+                `;
+
+                // 5. 완성된 tr(행)을 tbody에 추가합니다.
+                tbody.appendChild(tr);
+            }
+        });
+    </script>
+</body>
+</html>

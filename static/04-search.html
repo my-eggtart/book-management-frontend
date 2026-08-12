@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <!-- [수정 1] 불필요한 줄바꿈 제거 -->
+    <title>도서 검색</title>
+</head>
+<body>
+    <h1>도서 검색</h1>
+    <!-- [수정 1] placeholder 내부 줄바꿈 제거 -->
+    <input id="keyword" type="text" placeholder="제목 키워드">
+    <button id="searchBtn">검색</button>
+    <ul id="result"></ul>
+
+    <script>
+        // [수정 2] async ()와 => 를 한 줄로 연결
+        document.getElementById("searchBtn").addEventListener("click", async () => {
+            const kw = document.getElementById("keyword").value.trim();
+            const ul = document.getElementById("result");
+            ul.innerHTML = ""; // 기존 결과 초기화
+
+            // [수정 3] 빈 검색어 입력 시 예외 처리
+            if (!kw) {
+                alert("검색어를 입력해 주세요.");
+                return;
+            }
+
+            // [수정 3] 서버 요청 및 응답 상태 확인
+            const res = await fetch("/books/search?keyword=" + encodeURIComponent(kw));
+
+            if (res.ok) {
+                const books = await res.json();
+
+                // 검색 결과가 비어있는 경우
+                if (books.length === 0) {
+                    ul.innerHTML = "<li>검색 결과가 없습니다.</li>";
+                    return;
+                }
+
+                // 정상적으로 결과를 받아왔을 때만 목록 생성
+                for (const b of books) {
+                    const li = document.createElement("li");
+                    li.textContent = `${b.title} - ${b.author}`;
+                    ul.appendChild(li);
+                }
+            } else {
+                ul.innerHTML = "<li>검색 중 오류가 발생했습니다.</li>";
+            }
+        });
+    </script>
+</body>
+</html>
